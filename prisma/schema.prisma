@@ -4,7 +4,7 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-   provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -17,5 +17,52 @@ model Patient {
   age       Int
   email     String   @unique
   createdAt DateTime @default(now())
+  updatedAT DateTime @updatedAt
   phone     String?
+  isActive  Boolean  @default(true)
+  status    Status   @default(ACTIVE)
+  village   String?
+
+  // one-to-many  
+  // One Patient can have multiple Appointments.
+  appointments Appointment[]
+
+  @@map("patient")
+}
+
+model Doctor {
+  id             Int    @id @default(autoincrement())
+  name           String
+  email          String @unique
+  specialization String
+
+  // one-to-many 
+  // One Doctor can have multiple Appointments.
+  appointments Appointment[]
+
+  @@map("doctor")
+}
+
+model Appointment {
+  id     Int      @id @default(autoincrement())
+  date   DateTime
+  status String
+
+  // many-TO-one RELATIONSHIP with PATIENT
+  // Many Appointments can belong to one Patient.
+  patientId Int
+  patient   Patient @relation(fields: [patientId], references: [id])
+
+  // many-TO-one RELATIONSHIP with DOCTOR
+  // Many Appointments can belong to one Doctor.
+  doctorId Int?
+  doctor   Doctor? @relation(fields: [doctorId], references: [id])
+
+  @@map("appointment")
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+  DISCHARGED
 }
