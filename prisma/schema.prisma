@@ -12,21 +12,26 @@ datasource db {
 }
 
 model Patient {
-  id        Int      @id @default(autoincrement())
-  name      String
-  age       Int
-  email     String   @unique
+  id      Int     @id @default(autoincrement())
+  name    String
+  age     Int
+  email   String  @unique
+  village String?
+  phone   String?
+
   createdAt DateTime @default(now())
   updatedAT DateTime @updatedAt
-  phone     String?
-  isActive  Boolean  @default(true)
-  status    Status   @default(ACTIVE)
-  village   String?
+
+  isActive Boolean @default(true)
+  status   Status  @default(ACTIVE)
+
+  deletedAt DateTime? // Soft Delete
 
   // one-to-many  
   // One Patient can have multiple Appointments.
   appointments Appointment[]
 
+  @@index([name]) // Single-Column Indexing
   @@map("patient")
 }
 
@@ -58,6 +63,7 @@ model Appointment {
   doctorId Int?
   doctor   Doctor? @relation(fields: [doctorId], references: [id])
 
+  @@unique([doctorId, date]) // Composite Unique Constraint
   @@map("appointment")
 }
 
